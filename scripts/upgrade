@@ -1,0 +1,57 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# STOP SYSTEMD SERVICE
+#=================================================
+
+ynh_script_progression "Stopping $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="stop"
+
+#=================================================
+# UPGRADE SOURCE AND DEPENDENCIES
+#=================================================
+
+ynh_script_progression "Upgrading source files..."
+
+ynh_setup_source --dest_dir="$install_dir" --full_replace --keep=".env"
+
+prepare_data_dir
+setup_python_venv
+
+ynh_script_progression "Running database migrations..."
+
+run_migrations
+
+#=================================================
+# REAPPLY SYSTEM CONFIGURATION
+#=================================================
+
+ynh_script_progression "Upgrading NGINX and systemd configuration..."
+
+ynh_config_add_nginx
+ynh_config_add_systemd
+ynh_config_add_logrotate
+
+yunohost service add "$app" \
+    --description="DealFinder deal hunter" \
+    --log="/var/log/$app/$app.log" \
+    --test_status="curl -sf http://127.0.0.1:$port/healthz"
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="start"
+wait_for_app
+
+ynh_script_progression "Upgrade of $app completed"

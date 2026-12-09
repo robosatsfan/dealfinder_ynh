@@ -1,0 +1,68 @@
+#:schema https://raw.githubusercontent.com/YunoHost/apps/main/schemas/manifest.v2.schema.json
+
+packaging_format = 2
+
+id = "dealfinder"
+name = "DealFinder"
+description.en = "Self-hosted marketplace deal hunter with AI scoring and Telegram alerts"
+description.fr = "Chasseur de bonnes affaires auto-hébergé avec scoring IA et alertes Telegram"
+
+version = "0.1.1~ynh1"
+
+maintainers = ["robosatsfan"]
+
+[upstream]
+license = "MIT"
+code = "https://github.com/robosatsfan/dealfinder"
+admindoc = "https://github.com/robosatsfan/dealfinder#readme"
+userdoc = "https://github.com/robosatsfan/dealfinder#readme"
+
+[integration]
+yunohost = ">= 12.1.17"
+helpers_version = "2.1"
+architectures = ["amd64", "arm64"]
+multi_instance = false
+ldap = "not_relevant"
+sso = "not_relevant"
+disk = "300M"
+ram.build = "800M"
+ram.runtime = "200M"
+
+[install]
+    [install.domain]
+    type = "domain"
+
+    [install.path]
+    type = "path"
+    default = "/dealfinder"
+
+    [install.init_main_permission]
+    type = "group"
+    default = "admins"
+
+    [install.timezone]
+    ask.en = "Timezone used for quiet hours and daily AI budgets"
+    ask.fr = "Fuseau horaire utilisé pour les heures calmes et le budget IA quotidien"
+    type = "string"
+    default = "Europe/Berlin"
+
+[resources]
+    [resources.sources]
+        [resources.sources.main]
+        url = "https://github.com/robosatsfan/dealfinder/archive/refs/tags/v0.1.1.tar.gz"
+        sha256 = "444852ff3a64645f64c4823b1635eeec99b480a55f753559e96cfb84262912d4"
+        autoupdate.strategy = "latest_github_tag"
+
+    [resources.system_user]
+
+    [resources.install_dir]
+
+    [resources.data_dir]
+
+    [resources.permissions]
+        main.url = "/"
+
+    [resources.ports]
+
+    [resources.apt]
+        packages = "python3-venv, python3-dev, build-essential"

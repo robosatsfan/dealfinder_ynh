@@ -1,0 +1,47 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source ../settings/scripts/_common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# CONSISTENT SQLITE SNAPSHOT
+#=================================================
+
+# A plain file copy of a WAL-mode SQLite database can be inconsistent. Stop the
+# service briefly and use sqlite3's online backup API via the venv Python.
+was_running=0
+if systemctl is-active --quiet "$app"; then
+    was_running=1
+    ynh_systemctl --service="$app" --action="stop"
+fi
+
+snapshot="$data_dir/backup-snapshot.db"
+if [ -f "$data_dir/dealfinder.db" ]; then
+    ynh_exec_as_app "$install_dir/venv/bin/python" -c \
+        "import sqlite3,sys; s=sqlite3.connect(sys.argv[1]); d=sqlite3.connect(sys.argv[2]); s.backup(d); d.close(); s.close()" \
+        "$data_dir/dealfinder.db" "$snapshot"
+    chown "$app:$app" "$snapshot"
+fi
+
+if [ "$was_running" = "1" ]; then
+    ynh_systemctl --service="$app" --action="start"
+fi
+
+#=================================================
+# DECLARE FILES TO BACK UP
+#=================================================
+
+ynh_print_info "Declaring files to be backed up..."
+
+ynh_backup "$install_dir"
+ynh_backup "$data_dir"
+
+ynh_backup "/etc/nginx/conf.d/$domain.d/$app.conf"
+ynh_backup "/etc/systemd/system/$app.service"
+ynh_backup "/etc/logrotate.d/$app"
+
+ynh_print_info "Backup script completed for $app."

@@ -1,0 +1,38 @@
+#!/bin/bash
+
+#=================================================
+# IMPORT GENERIC HELPERS
+#=================================================
+
+source _common.sh
+source /usr/share/yunohost/helpers
+
+#=================================================
+# STOP SYSTEMD SERVICE
+#=================================================
+
+ynh_script_progression "Stopping $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="stop"
+
+#=================================================
+# UPDATE NGINX AND SYSTEMD
+#=================================================
+
+ynh_script_progression "Updating NGINX configuration..."
+
+ynh_config_change_url_nginx
+
+# The systemd unit embeds DEALFINDER_ROOT_PATH, which must follow the new path.
+ynh_config_add_systemd
+
+#=================================================
+# START SYSTEMD SERVICE
+#=================================================
+
+ynh_script_progression "Starting $app's systemd service..."
+
+ynh_systemctl --service="$app" --action="start"
+wait_for_app
+
+ynh_script_progression "Change of URL completed for $app"

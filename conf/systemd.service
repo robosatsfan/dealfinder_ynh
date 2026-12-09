@@ -1,0 +1,62 @@
+[Unit]
+Description=DealFinder — marketplace deal hunter with Telegram alerts
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__APP__
+Group=__APP__
+WorkingDirectory=__INSTALL_DIR__
+
+Environment=DEALFINDER_DATA_DIR=__DATA_DIR__
+Environment=DEALFINDER_HOST=127.0.0.1
+Environment=DEALFINDER_PORT=__PORT__
+Environment=DEALFINDER_ROOT_PATH=__PATH__
+Environment=DEALFINDER_TIMEZONE=__TIMEZONE__
+Environment=DEALFINDER_LOG_TO_FILE=false
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=PYTHONUNBUFFERED=1
+Environment=HOME=__DATA_DIR__
+
+ExecStart=__INSTALL_DIR__/venv/bin/python -m app
+
+Restart=on-failure
+RestartSec=5s
+UMask=0077
+
+StandardOutput=append:/var/log/__APP__/__APP__.log
+StandardError=inherit
+
+# Hardening: the app only needs its data dir and the log file.
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+DevicePolicy=closed
+RestrictSUIDSGID=yes
+RemoveIPC=yes
+ProtectSystem=strict
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+ReadWritePaths=__DATA_DIR__ /var/log/__APP__
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=no
+CapabilityBoundingSet=
+AmbientCapabilities=
+SystemCallArchitectures=native
+SystemCallFilter=~@clock @debug @module @mount @obsolete @reboot @setuid @swap @cpu-emulation @privileged
+
+# Raspberry Pi 4: keep the process well under the plan's 300 MB.
+MemoryMax=300M
+MemoryHigh=260M
+TasksMax=128
+
+[Install]
+WantedBy=multi-user.target
