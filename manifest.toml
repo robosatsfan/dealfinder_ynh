@@ -7,7 +7,7 @@ name = "DealFinder"
 description.en = "Self-hosted marketplace deal hunter with AI scoring and Telegram alerts"
 description.fr = "Chasseur de bonnes affaires auto-hébergé avec scoring IA et alertes Telegram"
 
-version = "0.1.4~ynh1"
+version = "0.1.5~ynh1"
 
 maintainers = ["robosatsfan"]
 
@@ -49,8 +49,8 @@ ram.runtime = "200M"
 [resources]
     [resources.sources]
         [resources.sources.main]
-        url = "https://github.com/robosatsfan/dealfinder/archive/refs/tags/v0.1.4.tar.gz"
-        sha256 = "c13c920e81221444de200d28b6d727d435814080a3f7fd3ac721a5da7af16878"
+        url = "https://github.com/robosatsfan/dealfinder/archive/refs/tags/v0.1.5.tar.gz"
+        sha256 = "4aa79361226fb59308948f8e6a64c8ffc09094fe8a956322292498f5cdbe7abb"
         autoupdate.strategy = "latest_github_tag"
 
     [resources.system_user]
